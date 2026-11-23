@@ -147,6 +147,8 @@ Linux에서는 파일과 디렉토리의 권한을 세 가지 사용자 유형�
 - 대상: `permission-demo.txt`
 - 사용 명령어: `chmod 640 permission-demo.txt`
 
+![Ubuntu 권한 변경 실습 스크린샷](screenshots/ubuntuSilsub.png)
+
 **권한을 640으로 설정한 이유**
 
 파일 소유자는 읽기와 쓰기가 가능하도록 `rw-(6)` 권한을 부여하고, 그룹에는 읽기만 가능한 `r--(4)` 권한을 부여했다. 그 외 사용자에게는 권한을 부여하지 않았다.
