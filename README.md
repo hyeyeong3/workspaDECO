@@ -15,7 +15,7 @@
 ## 2) 수행 체크리스트
 
 - [x] 터미널 기본 조작 및 작업 폴더 구성
-- [ ] 파일 및 디렉토리 권한 변경 실습
+- [x] 파일 및 디렉토리 권한 변경 실습
 - [ ] Ubuntu 컨테이너 실행 및 실습
 - [x] Git 설치 및 사용자 정보 설정
 - [x] Git 저장소 초기화 및 commit
@@ -183,6 +183,241 @@ Linux에서는 파일과 디렉토리의 권한을 세 가지 사용자 유형�
 - `chmod`: 파일 및 디렉토리 권한 변경
 
 실습 전후의 터미널 실행 화면은 아래 증거 자료에 첨부한다.
+
+## 6) Docker hello-world 이미지 및 컨테이너 실행 실습
+
+### 실습 목적
+
+Docker가 정상적으로 설치되고 실행되는지 확인하기 위해 `hello-world` 이미지를 다운로드하고 컨테이너를 실행하였다.
+
+### 1. hello-world 컨테이너 실행
+
+**실행 명령어**
+
+```powershell
+docker run hello-world
+```
+
+**실행 결과**
+
+```text
+Unable to find image 'hello-world:latest' locally
+latest: Pulling from library/hello-world
+Pull complete
+
+Status: Downloaded newer image for hello-world:latest
+
+Hello from Docker!
+This message shows that your installation appears to be working correctly.
+```
+
+**결과 해석**
+
+- 로컬 컴퓨터에 `hello-world` 이미지가 없어서 Docker Hub에서 이미지를 다운로드하였다.
+- 다운로드한 이미지를 바탕으로 컨테이너를 생성하고 실행하였다.
+- `Hello from Docker!` 메시지가 출력되어 Docker가 정상적으로 작동하는 것을 확인하였다.
+- `hello-world` 프로그램은 메시지를 출력한 뒤 작업을 마치므로 컨테이너도 실행 후 종료된다.
+
+### 2. 이미지 및 컨테이너 상태 확인
+
+**① 이미지 목록 확인**
+
+```powershell
+docker images
+```
+
+**실행 결과**
+
+```text
+IMAGE                ID
+hello-world:latest   e2ac70e7319a
+```
+
+`hello-world:latest` 이미지가 로컬 컴퓨터에 정상적으로 저장된 것을 확인하였다.
+
+**② 전체 컨테이너 목록 확인**
+
+```powershell
+docker ps -a
+```
+
+**실행 결과**
+
+```text
+CONTAINER ID   IMAGE         COMMAND    STATUS
+42fd299a8d51   hello-world   "/hello"   Exited (0) 7 minutes ago
+```
+
+`Exited (0)`은 컨테이너가 정상적으로 종료되었다는 의미이다. 종료된 컨테이너도 `docker ps -a` 명령어를 통해 확인할 수 있었다.
+
+### 3. 실습을 통해 알게 된 점
+
+- **이미지(Image)**는 컨테이너를 생성할 때 사용하는 기반이다.
+- **컨테이너(Container)**는 이미지를 바탕으로 생성되어 실행되는 환경이다.
+- `docker run`은 이미지를 이용해 컨테이너를 생성하고 실행한다.
+- `docker images`는 로컬에 저장된 이미지 목록을 확인한다.
+- `docker ps -a`는 실행 중인 컨테이너뿐 아니라 종료된 컨테이너도 확인한다.
+- 컨테이너는 실행할 프로그램의 작업이 끝나면 종료될 수 있으며, 종료되었다고 해서 자동으로 삭제되는 것은 아니다.
+
+### 실습 증거
+
+![Docker hello-world 실행 및 이미지·컨테이너 확인](screenshots/helloWorld.png)
+
+## 7) Ubuntu 컨테이너 실행 및 종료 실습
+
+### 실습 목적
+
+Docker를 이용해 Ubuntu 컨테이너를 실행하고, 컨테이너 내부에서 기본 Linux 명령어를 사용해 보았다. 또한 컨테이너의 종료와 실행 상태 유지의 차이를 확인하였다.
+
+### 1. Ubuntu 컨테이너 실행 및 내부 명령어 실습
+
+**실행 명령어**
+
+```powershell
+docker run -it --name ubuntu-practice ubuntu bash
+```
+
+- `docker run`: 이미지를 이용해 컨테이너 생성 및 실행
+- `-it`: 터미널에서 직접 명령어를 입력할 수 있도록 설정
+- `--name ubuntu-practice`: 컨테이너 이름 지정
+- `ubuntu`: 사용할 이미지
+- `bash`: 컨테이너 내부에서 실행할 셸
+
+Ubuntu 이미지가 로컬에 없었기 때문에 Docker Hub에서 이미지를 다운로드한 후 컨테이너를 실행하였다.
+
+**컨테이너 내부에서 실행한 명령어**
+
+```bash
+whoami
+pwd
+ls
+echo "Hello from Ubuntu Container!"
+```
+
+**실행 결과 및 확인 사항**
+
+- `whoami`: 현재 사용자 계정이 `root`임을 확인하였다.
+- `pwd`: 현재 위치가 최상위 디렉토리(`/`)임을 확인하였다.
+- `ls`: Ubuntu의 기본 디렉토리 목록을 확인하였다.
+- `echo`: 입력한 문자열이 정상적으로 출력되는 것을 확인하였다.
+
+### 2. 컨테이너 종료 상태 확인
+
+Ubuntu 내부에서 다음 명령어를 실행하였다.
+
+```bash
+exit
+```
+
+컨테이너에서 빠져나온 뒤 PowerShell에서 다음 명령어로 상태를 확인하였다.
+
+```powershell
+docker ps
+docker ps -a
+```
+
+**확인 결과**
+
+- `docker ps`: 실행 중인 컨테이너가 표시되지 않았다.
+- `docker ps -a`: `ubuntu-practice` 컨테이너가 `Exited (0)` 상태로 표시되었다.
+
+이를 통해 메인 프로세스인 Bash가 종료되면 해당 컨테이너도 종료된다는 것을 확인하였다.
+
+### 3. 백그라운드에서 실행 상태 유지하기
+
+컨테이너가 계속 실행되도록 다음 명령어를 사용하였다.
+
+```powershell
+docker run -d --name ubuntu-keepalive ubuntu sleep infinity
+```
+
+- `-d`: 컨테이너를 백그라운드에서 실행
+- `sleep infinity`: 프로세스가 종료되지 않고 계속 대기하도록 설정
+
+이후 다음 명령어로 실행 상태를 확인하였다.
+
+```powershell
+docker ps
+```
+
+`ubuntu-keepalive` 컨테이너가 `Up` 상태로 표시되는 것을 확인하였다.
+
+### 4. docker exec를 이용한 컨테이너 내부 명령어 실행
+
+실행 중인 컨테이너에 새로운 Bash 셸을 실행하기 위해 다음 명령어를 사용하였다.
+
+```powershell
+docker exec -it ubuntu-keepalive bash
+```
+
+컨테이너 내부에서 다음 명령어를 실행하였다.
+
+```bash
+whoami
+echo "I am inside a running container!"
+exit
+```
+
+**확인 결과**
+
+Bash 셸에서 `exit`를 입력하여 빠져나온 뒤 다시 다음 명령어를 실행하였다.
+
+```powershell
+docker ps
+```
+
+`ubuntu-keepalive` 컨테이너가 여전히 `Up` 상태임을 확인하였다.
+
+이는 `docker exec`로 실행한 Bash만 종료되었으며, 컨테이너의 메인 프로세스인 `sleep infinity`는 계속 실행되고 있기 때문이다.
+
+### 5. 컨테이너 직접 종료하기
+
+실행 중인 컨테이너를 직접 종료하기 위해 다음 명령어를 사용하였다.
+
+```powershell
+docker stop ubuntu-keepalive
+```
+
+이후 다음 명령어로 상태를 확인하였다.
+
+```powershell
+docker ps
+docker ps -a
+```
+
+**확인 결과**
+
+- `docker ps`: 실행 중인 컨테이너 목록에 `ubuntu-keepalive`가 표시되지 않았다.
+- `docker ps -a`: `ubuntu-keepalive`가 `Exited (137)` 상태로 표시되었다.
+
+이를 통해 `docker stop` 명령어로 실행 중인 컨테이너를 직접 종료할 수 있음을 확인하였다.
+
+### 6. 실습을 통해 알게 된 점
+
+- `docker run -it`: 컨테이너를 실행하고 터미널에 직접 진입할 수 있다.
+- `exit`: 현재 실행 중인 셸을 종료한다. 컨테이너의 메인 프로세스가 종료되면 컨테이너도 함께 종료될 수 있다.
+- `-d`: 컨테이너를 백그라운드에서 실행한다.
+- `docker exec`: 실행 중인 컨테이너 내부에서 별도의 프로세스를 실행한다.
+- `docker stop`: 실행 중인 컨테이너를 종료한다.
+- `docker ps`: 현재 실행 중인 컨테이너를 확인한다.
+- `docker ps -a`: 종료된 컨테이너까지 확인한다.
+
+이번 실습을 통해 컨테이너는 단순히 내부 터미널에서 빠져나온다고 항상 종료되는 것이 아니며, 컨테이너의 메인 프로세스가 실행 중인지에 따라 상태가 달라진다는 점을 이해하였다.
+
+### 실습 증거
+
+**① Ubuntu 컨테이너 실행 및 종료 상태 확인**
+
+![Ubuntu 컨테이너 내부 명령어 실행 및 종료 확인](screenshots/ubudockerEX.png)
+
+**② docker exec 실행 후 컨테이너 상태 유지 확인**
+
+![docker exec로 진입한 후에도 컨테이너가 실행 중인 모습](screenshots/upAfterEXdockerUbu.png)
+
+**③ docker stop을 이용한 컨테이너 직접 종료**
+
+![docker stop 실행 및 컨테이너 종료 상태 확인](screenshots/stopdockerubu.png)
+
 
 ## 6) GitHub 저장소
 
